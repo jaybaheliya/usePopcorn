@@ -29,6 +29,12 @@ body {
   padding: 2.4rem;
 }
 
+.var {
+  background-color: #343a40;
+  color: white;
+  padding: 25px;
+}
+
 /* ******* */
 
 .nav-bar {
