@@ -8,6 +8,7 @@ import Main, {
   WatchedSummery,
 } from "./component/main";
 import SearchInput from "./component/SearchInput";
+import { useEffect } from "react";
 
 const tempMovieData = [
   {
@@ -59,16 +60,63 @@ const tempWatchedData = [
 const average = (arr) =>
   arr.reduce((acc, cur, i, arr) => acc + cur / arr.length, 0);
 
+const KEY = "ddf8b2b9";
 export default function App() {
   const [query, setQuery] = useState("");
-  const [movies, setMovies] = useState(tempMovieData);
-  const [watched, setWatched] = useState(tempWatchedData);
+  const [movies, setMovies] = useState([]);
+  const [watched, setWatched] = useState([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
   // const [isOpen, setIsOpen] = useState(true);
   // const [isOpen2, setIsOpen2] = useState(true);
 
   const avgImdbRating = average(watched.map((movie) => movie.imdbRating));
   const avgUserRating = average(watched.map((movie) => movie.userRating));
   const avgRuntime = average(watched.map((movie) => movie.runtime));
+
+  // using promise
+  // useEffect(() => {
+  //   fetch(`http://www.omdbapi.com/?apikey=${KEY}&s=Godzilla`)
+  //     .then((res) => res.json())
+  //     .then((data) => setMovies(data.Search));
+  // }, []);
+
+  const myQuery = "home alone";
+
+  useEffect(() => {
+    async function fetchMovie() {
+      try {
+        setIsLoading(true);
+
+        const res = await fetch(
+          `https://www.omdbapi.com/?apikey=${KEY}&s=${query}`,
+        );
+
+        if (!res.ok) {
+          throw new Error("Something went wrong with fetching movies");
+        }
+
+        const data = await res.json();
+        if (data.Response === "False") {
+          throw new Error("Movie not found");
+        }
+        // console.log(data);
+        setMovies(data.Search ?? []);
+        // setIsLoading(false);
+      } catch (err) {
+        console.error(err.message);
+        setError(err.message);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+    if (query.length < 2) {
+      setMovies([]);
+      setError("");
+      return;
+    }
+    fetchMovie();
+  }, [query]);
 
   return (
     <>
@@ -78,31 +126,38 @@ export default function App() {
       </NavBar>
       <Main>
         <Box>
-          <MovieList movies={movies} />
+          {/* {isLoading ? <Loading /> : <MovieList movies={movies} />} */}
+          {isLoading && <Loading />}
+          {!isLoading && !error && <MovieList movies={movies} />}
+          {error && <ErrorMessage message={error} />}
         </Box>
         <Box>
-          <WatchedSummery watched={watched}/>
+          <WatchedSummery watched={watched} />
           <WatchedMoviesList watched={watched} />
         </Box>
-        {/* <WatchedBox
-          setIsOpen2={setIsOpen2}
-          isOpen2={isOpen2}
-          watched={watched}
-          avgImdbRating={avgImdbRating}
-          avgUserRating={avgUserRating}
-          avgRuntime={avgRuntime}
-        >
-          <WatchedSummery
-            watched={watched}
-            avgImdbRating={avgImdbRating}
-            avgUserRating={avgUserRating}
-            avgRuntime={avgRuntime}
-            isOpen2={isOpen2}
-            setIsOpen2={setIsOpen2}
-          />
-          <WatchedMoviesList watched={watched} />
-        </WatchedBox> */}
       </Main>
     </>
+  );
+}
+
+function ErrorMessage({ message }) {
+  return (
+    <div className="error">
+      <p>❌ {message}</p>
+    </div>
+  );
+}
+
+function Loading() {
+  const loadingStyle = {
+    textAlign: "center",
+    fontSize: "1.5rem",
+    color: "#fff",
+    marginTop: "2rem",
+  };
+  return (
+    <div className="loading" style={loadingStyle}>
+      <p>Loading...</p>
+    </div>
   );
 }

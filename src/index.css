@@ -345,6 +345,13 @@ body {
   justify-content: center;
 }
 
+.skeleton-loader{
+  background-color: #adb5bd;
+  height: 5px;
+  width: 100%;
+  border-radius: 5px;
+}
+
 /*
 SPACING SYSTEM (px)
 2 / 4 / 8 / 12 / 16 / 24 / 32 / 40 / 48 / 64 / 80 / 96 / 128

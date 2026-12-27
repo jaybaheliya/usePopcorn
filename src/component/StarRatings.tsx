@@ -7,7 +7,7 @@ interface IStarRatingsProps {
   className?: string;
   style?: React.CSSProperties;
   myMessage?: string[];
-  defaultRatings?:number;
+  defaultRatings?: number;
   setMovieRating?: React.Dispatch<React.SetStateAction<number>>;
 }
 
@@ -27,8 +27,8 @@ export const StarRatings = ({
   size = 48,
   className = "",
   myMessage = [],
-  defaultRatings=0,
-  setMovieRating
+  defaultRatings = 0,
+  setMovieRating,
 }: IStarRatingsProps) => {
   const [rating, setRating] = useState(defaultRatings);
   const [tempRating, setTempRating] = useState(0);
@@ -41,7 +41,8 @@ export const StarRatings = ({
   function getMessageForRating(selectedRating: number) {
     if (myMessage.length === 0 || selectedRating === 0) return "";
 
-    const messageIndex = Math.ceil((selectedRating / ratings) * myMessage.length) - 1;
+    const messageIndex =
+      Math.ceil((selectedRating / ratings) * myMessage.length) - 1;
     return myMessage[messageIndex] ?? "";
   }
 
