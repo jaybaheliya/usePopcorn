@@ -1,6 +1,4 @@
-import React from "react";
-
-interface SearchInputProps {
+﻿interface SearchInputProps {
   query: string;
   setQuery: (value: string) => void;
 }
@@ -12,7 +10,7 @@ function SearchInput({ query, setQuery }: SearchInputProps) {
       type="text"
       placeholder="Search movies..."
       value={query}
-      onChange={(e) => setQuery(e.target.value)}
+      onChange={(event) => setQuery(event.target.value)}
     />
   );
 }

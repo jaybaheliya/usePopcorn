@@ -84,12 +84,17 @@ export default function App() {
   const myQuery = "home alone";
 
   useEffect(() => {
+    const controller = new AbortController();
+
     async function fetchMovie() {
       try {
         setIsLoading(true);
-
+        setError("");
         const res = await fetch(
-          `https://www.omdbapi.com/?apikey=${KEY}&s=${query}`,
+          `https://www.omdbapi.com/?apikey=${KEY}&s=${encodeURIComponent(query)}`,
+          {
+            signal: controller.signal,
+          },
         );
 
         if (!res.ok) {
@@ -100,22 +105,32 @@ export default function App() {
         if (data.Response === "False") {
           throw new Error("Movie not found");
         }
-        // console.log(data);
+        console.log(data);
         setMovies(data.Search ?? []);
         // setIsLoading(false);
       } catch (err) {
-        console.error(err.message);
-        setError(err.message);
+        if (err.name !== "AbortError") {
+          console.error(err.message);
+          setError(err.message);
+        }
       } finally {
-        setIsLoading(false);
+        if (!controller.signal.aborted) {
+          setIsLoading(false);
+        }
       }
     }
-    if (query.length < 2) {
+    if (query.length < 3) {
       setMovies([]);
       setError("");
+      setIsLoading(false);
       return;
     }
-    fetchMovie();
+    const timeoutId = setTimeout(fetchMovie, 300);
+
+    return () => {
+      clearTimeout(timeoutId);
+      controller.abort();
+    };
   }, [query]);
 
   return (
