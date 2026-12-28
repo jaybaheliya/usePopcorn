@@ -76,6 +76,7 @@ export default function App() {
   const avgUserRating = average(watched.map((movie) => movie.userRating));
   const avgRuntime = average(watched.map((movie) => movie.runtime));
 
+  // console.log('watched ::', watched)
   // using promise
   // useEffect(() => {
   //   fetch(`http://www.omdbapi.com/?apikey=${KEY}&s=Godzilla`)
@@ -171,6 +172,7 @@ export default function App() {
               handleClose={handleClose}
               KEY={KEY}
               onAddWatched={handleAddWatched}
+              watched={watched}
             />
           ) : (
             <>

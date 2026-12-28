@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 import { StarRatings } from "./StarRatings";
 import { Loading } from "../App";
+import type { WatchedMovie } from "./main";
 
 interface MovieDetailsProps {
   selectedId: string;
   handleClose: any;
   KEY: string;
   onAddWatched: any;
+  watched: WatchedMovie[];
 }
 
 interface MovieDetail {
@@ -27,12 +29,18 @@ export const MoviewDetails = ({
   handleClose,
   KEY,
   onAddWatched,
+  watched,
 }: MovieDetailsProps) => {
   // const [movie, setMovies] = useState<Partial<MovieDetail>>({});
   const [movie, setMovies] = useState<any>({});
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   const [userRating, setUserRating] = useState(0);
+  const isWatched = watched
+    .map((movie) => movie.imdbID)
+    .includes(selectedId);
+
+  // console.log('isWatched::',isWatched);
 
   function handleAdd() {
     const newWatchedMovie = {
@@ -117,18 +125,27 @@ export const MoviewDetails = ({
             </div>
           </header>
           <section>
-            <StarRatings
-              ratings={10}
-              color="yellow"
-              size={24}
-              myMessage={["Terrible", "Bad", "Okay", "Good", "Amazing"]}
-              setMovieRating={setUserRating}
-            />
-            {userRating > 0 && (
-              <button className="btn-add" onClick={handleAdd}>
-                + Add to list
-              </button>
-            )}
+            <div className="rating">
+              {!isWatched ? (
+                <>
+                  <StarRatings
+                    ratings={10}
+                    color="yellow"
+                    size={24}
+                    myMessage={["Terrible", "Bad", "Okay", "Good", "Amazing"]}
+                    setMovieRating={setUserRating}
+                  />
+
+                  {userRating > 0 && (
+                    <button className="btn-add" onClick={handleAdd}>
+                      + Add to list
+                    </button>
+                  )}
+                </>
+              ) : (
+                <p>You have ranked this movie 🥳</p>
+              )}
+            </div>
 
             <p>
               <em>{plot}</em>
