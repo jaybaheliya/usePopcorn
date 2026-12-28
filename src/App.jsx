@@ -9,6 +9,7 @@ import Main, {
 } from "./component/main";
 import SearchInput from "./component/SearchInput";
 import { useEffect } from "react";
+import { MoviewDetails } from "./component/MoviewDetails";
 
 const tempMovieData = [
   {
@@ -62,11 +63,12 @@ const average = (arr) =>
 
 const KEY = "ddf8b2b9";
 export default function App() {
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState("Iron Man");
   const [movies, setMovies] = useState([]);
   const [watched, setWatched] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
+  const [selectedId, setSelectedId] = useState("");
   // const [isOpen, setIsOpen] = useState(true);
   // const [isOpen2, setIsOpen2] = useState(true);
 
@@ -81,7 +83,18 @@ export default function App() {
   //     .then((data) => setMovies(data.Search));
   // }, []);
 
-  const myQuery = "home alone";
+  function handleClose() {
+    setSelectedId(null);
+  }
+
+  function handleSelectMovie(id) {
+    // setSelectedId(id);
+    setSelectedId((selectedId) => (selectedId === id ? null : id));
+  }
+
+  function handleAddWatched(movie) {
+    setWatched((watched) => [...watched, movie]);
+  }
 
   useEffect(() => {
     const controller = new AbortController();
@@ -91,7 +104,9 @@ export default function App() {
         setIsLoading(true);
         setError("");
         const res = await fetch(
-          `https://www.omdbapi.com/?apikey=${KEY}&s=${encodeURIComponent(query)}`,
+          `https://www.omdbapi.com/?apikey=${KEY}&s=${encodeURIComponent(
+            query,
+          )}`,
           {
             signal: controller.signal,
           },
@@ -143,12 +158,26 @@ export default function App() {
         <Box>
           {/* {isLoading ? <Loading /> : <MovieList movies={movies} />} */}
           {isLoading && <Loading />}
-          {!isLoading && !error && <MovieList movies={movies} />}
+          {!isLoading && !error && (
+            <MovieList movies={movies} handleSelectMovie={handleSelectMovie} />
+          )}
           {error && <ErrorMessage message={error} />}
         </Box>
         <Box>
-          <WatchedSummery watched={watched} />
-          <WatchedMoviesList watched={watched} />
+          {selectedId ? (
+            <MoviewDetails
+              selectedId={selectedId}
+              handleSelectMovie={handleSelectMovie}
+              handleClose={handleClose}
+              KEY={KEY}
+              onAddWatched={handleAddWatched}
+            />
+          ) : (
+            <>
+              <WatchedSummery watched={watched} avgImdbRating={avgImdbRating} avgRuntime={avgRuntime} avgUserRating={avgUserRating} />
+              <WatchedMoviesList watched={watched} />
+            </>
+          )}
         </Box>
       </Main>
     </>
@@ -163,7 +192,7 @@ function ErrorMessage({ message }) {
   );
 }
 
-function Loading() {
+export function Loading() {
   const loadingStyle = {
     textAlign: "center",
     fontSize: "1.5rem",

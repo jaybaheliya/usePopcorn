@@ -118,10 +118,11 @@ export function WatchedMoviesList({ watched }: { watched: WatchedMovie[] }) {
 }
 
 function WatchedMoviesListItems({ movie }: { movie: WatchedMovie }) {
+  const { Title: title, Year: year, Poster: poster } = movie;
   return (
     <li key={movie.imdbID}>
-      <img src={movie.Poster} alt={`${movie.Title} poster`} />
-      <h3>{movie.Title}</h3>
+      <img src={poster} alt={`${title} poster`} />
+      <h3>{title}</h3>
       <div>
         <p>
           <span>⭐️</span>
@@ -145,10 +146,7 @@ export function Box({ children }: ListBoxProps) {
   const [isOpen, setIsOpen] = useState(true);
   return (
     <div className="box">
-      <button
-        className="btn-toggle"
-        onClick={() => setIsOpen((open) => !open)}
-      >
+      <button className="btn-toggle" onClick={() => setIsOpen((open) => !open)}>
         {isOpen ? "–" : "+"}
       </button>
       {isOpen && children}
@@ -156,21 +154,39 @@ export function Box({ children }: ListBoxProps) {
   );
 }
 
-export function MovieList({ movies }: { movies: Movie[] }) {
+export function MovieList({
+  movies,
+  handleSelectMovie,
+}: {
+  movies: Movie[];
+  handleSelectMovie: any;
+}) {
   return (
-    <ul className="list">
+    <ul className="list list-movies">
       {movies?.map((movie) => (
-        <Movie key={movie.imdbID} movie={movie} />
+        <Movie
+          key={movie.imdbID}
+          movie={movie}
+          handleSelectMovie={handleSelectMovie}
+        />
       ))}
     </ul>
   );
 }
 
-function Movie({ movie }: { movie: Movie }) {
+function Movie({
+  movie,
+  handleSelectMovie,
+}: {
+  movie: Movie;
+  handleSelectMovie: any;
+}) {
+  const { Title: title, Year: year, Poster: poster } = movie;
+
   return (
-    <li key={movie.imdbID}>
-      <img src={movie.Poster} alt={`${movie.Title} poster`} />
-      <h3>{movie.Title}</h3>
+    <li onClick={() => handleSelectMovie(movie.imdbID)}>
+      <img src={poster} alt={`${title} poster`} />
+      <h3>{title}</h3>
       <div>
         <p>
           <span>🗓</span>
