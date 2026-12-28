@@ -5,6 +5,7 @@ export interface Movie {
   Title: string;
   Year: string;
   Poster: string;
+  handleWatchedDelete: any;
 }
 
 export interface WatchedMovie extends Movie {
@@ -92,7 +93,7 @@ export function WatchedSummery({
         </p>
         <p>
           <span>⭐️</span>
-          <span>{avgImdbRating}</span>
+          <span>{avgImdbRating.toFixed(2)}</span>
         </p>
         <p>
           <span>🌟</span>
@@ -100,24 +101,42 @@ export function WatchedSummery({
         </p>
         <p>
           <span>⏳</span>
-          <span>{avgRuntime} min</span>
+          <span>{avgRuntime.toFixed(2)} min</span>
         </p>
       </div>
     </div>
   );
 }
 
-export function WatchedMoviesList({ watched }: { watched: WatchedMovie[] }) {
+interface WatchedMoviesListProps {
+  watched: WatchedMovie[];
+  handleWatchedDelete: (id: string) => void;
+}
+
+export function WatchedMoviesList({
+  watched,
+  handleWatchedDelete,
+}: WatchedMoviesListProps) {
   return (
     <ul className="list">
       {watched.map((movie) => (
-        <WatchedMoviesListItems key={movie.imdbID} movie={movie} />
+        <WatchedMoviesListItems
+          handleWatchedDelete={handleWatchedDelete}
+          key={movie.imdbID}
+          movie={movie}
+        />
       ))}
     </ul>
   );
 }
 
-function WatchedMoviesListItems({ movie }: { movie: WatchedMovie }) {
+function WatchedMoviesListItems({
+  movie,
+  handleWatchedDelete,
+}: {
+  movie: WatchedMovie;
+  handleWatchedDelete: (id: string) => void;
+}) {
   const { Title: title, Year: year, Poster: poster } = movie;
   return (
     <li key={movie.imdbID}>
@@ -136,6 +155,7 @@ function WatchedMoviesListItems({ movie }: { movie: WatchedMovie }) {
           <span>⏳</span>
           <span>{movie.runtime} min</span>
         </p>
+      <button className="btn-delete" onClick={() => handleWatchedDelete(movie.imdbID)}>X</button>
       </div>
     </li>
   );

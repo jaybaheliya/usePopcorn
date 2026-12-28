@@ -36,9 +36,12 @@ export const MoviewDetails = ({
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   const [userRating, setUserRating] = useState(0);
-  const isWatched = watched
-    .map((movie) => movie.imdbID)
-    .includes(selectedId);
+  const isWatched = watched.map((movie) => movie.imdbID).includes(selectedId);
+
+  const watchedUserRated = watched.find((movie) => movie.imdbID === selectedId)
+    ?.userRating;
+
+
 
   // console.log('isWatched::',isWatched);
 
@@ -52,7 +55,7 @@ export const MoviewDetails = ({
       runtime: Number(runtime.split(" ").at(0)),
       userRating,
     };
-    console.log("new watched", newWatchedMovie);
+    // console.log("new watched", newWatchedMovie);
     onAddWatched(newWatchedMovie);
     handleClose();
   }
@@ -143,7 +146,10 @@ export const MoviewDetails = ({
                   )}
                 </>
               ) : (
-                <p>You have ranked this movie 🥳</p>
+                <p>
+                  You have ranked this movie <strong>{watchedUserRated}</strong>{" "}
+                  🥳
+                </p>
               )}
             </div>
 

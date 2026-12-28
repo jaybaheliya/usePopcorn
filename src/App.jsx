@@ -97,6 +97,10 @@ export default function App() {
     setWatched((watched) => [...watched, movie]);
   }
 
+  function handleWatchedDelete(id){
+   setWatched(watched=>watched.filter(movie=>movie.imdbID !== id))
+  }
+
   useEffect(() => {
     const controller = new AbortController();
 
@@ -177,7 +181,7 @@ export default function App() {
           ) : (
             <>
               <WatchedSummery watched={watched} avgImdbRating={avgImdbRating} avgRuntime={avgRuntime} avgUserRating={avgUserRating} />
-              <WatchedMoviesList watched={watched} />
+              <WatchedMoviesList watched={watched} handleWatchedDelete={handleWatchedDelete} />
             </>
           )}
         </Box>
