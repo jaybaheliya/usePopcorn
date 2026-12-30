@@ -1,4 +1,4 @@
-﻿interface SearchInputProps {
+﻿type SearchInputProps = {
   query: string;
   setQuery: (value: string) => void;
 }

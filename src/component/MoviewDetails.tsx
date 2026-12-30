@@ -41,8 +41,6 @@ export const MoviewDetails = ({
   const watchedUserRated = watched.find((movie) => movie.imdbID === selectedId)
     ?.userRating;
 
-
-
   // console.log('isWatched::',isWatched);
 
   function handleAdd() {
@@ -104,6 +102,30 @@ export const MoviewDetails = ({
     }
     fetchMovieDetails();
   }, [selectedId]);
+
+  useEffect(() => {
+    if (!title) return;
+    document.title = `Movie | ${title}`;
+
+    return () => {
+      document.title = "usePopcorn";
+    };
+  }, [title]);
+
+  useEffect(() => {
+    const handleKeyDown = (e: any) => {
+      if (e.code == "Escape") {
+        handleClose();
+        console.log("CLOSE");
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, []);
 
   return (
     <div className="details">
